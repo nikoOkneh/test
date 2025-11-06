@@ -45,7 +45,7 @@
 
 /* Private variables ---------------------------------------------------------*/
 /* USER CODE BEGIN Variables */
-
+uint8_t button_flag = 0;
 /* USER CODE END Variables */
 osThreadId defaultTaskHandle;
 osThreadId Led_GreenHandle;
@@ -173,8 +173,25 @@ void led_red(void const * argument)
   /* Infinite loop */
   for(;;)
   {
-    HAL_GPIO_TogglePin(GPIOG,Led_red_Pin);
-    osDelay(2000);
+    if( HAL_GPIO_ReadPin(GPIOA,Button_Pin) == GPIO_PIN_SET && button_flag == 0)
+    {
+        vTaskDelay(50);
+        if( HAL_GPIO_ReadPin(GPIOA,Button_Pin) == GPIO_PIN_SET)
+        {
+            button_flag = 1;
+            HAL_GPIO_WritePin(GPIOG,Led_red_Pin,GPIO_PIN_SET);
+        }
+    }
+    if( HAL_GPIO_ReadPin(GPIOA,Button_Pin) == GPIO_PIN_RESET && button_flag == 1)
+    {
+        vTaskDelay(50);
+        if( HAL_GPIO_ReadPin(GPIOA,Button_Pin) == GPIO_PIN_RESET)
+        {
+            button_flag = 0;
+            HAL_GPIO_WritePin(GPIOG,Led_red_Pin,GPIO_PIN_RESET);
+        }
+    }
+    osDelay(1);
   }
   /* USER CODE END led_red */
 }
